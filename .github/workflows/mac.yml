@@ -1,5 +1,8 @@
 name: Mac release
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    tags: ["mac-*"]
 
 permissions:
   contents: read
