@@ -1,34 +1,61 @@
 # OOZ3
 
-An open-source wavetable and layered synthesizer plugin (VST3), built with [JUCE](https://juce.com).
+A wavetable and layered synthesizer plugin (VST3, plus AU on macOS), written in C++ with [JUCE](https://juce.com). It's tuned for hip hop and trap production: 808s with real slides, layered sample + synth sounds, and a 293-preset factory library.
 
-> Status: in development (v0.3.0).
+> Status: v0.3.0. Windows and macOS builds, validated with pluginval at strictness 10.
+
+![OOZ3 main screen](docs/main.png)
 
 ## Features
 
-- **Two wavetable oscillators** (sine / triangle / saw / square morph, band-limited mipmaps) with up to 16-voice unison, plus a sub oscillator and noise
-- **Sample oscillator**: load or drag in a WAV / AIFF / FLAC / OGG file, with root key, tuning, start point and looping
-- **Layers**: Osc A, Osc B and the sample each have their own key range, velocity range and pan
-- **Filter**: 8 types (SVF and ladder), drive, envelope amount and key tracking
-- **Modulation**: 3 envelopes, 2 LFOs (6 shapes, free or tempo-synced, retrigger), and an 8-slot mod matrix with 9 sources and 18 destinations
-- **Arpeggiator**: 5 modes, tempo-synced rates, 1-4 octaves, gate length; follows the host transport
-- **Effects**: distortion (2x oversampled, 3 curves), chorus, tempo-synced ping-pong delay, reverb
-- **Presets**: 21 factory presets, plus saving your own to `Documents/OOZ3/Presets`
-- Resizable "Toxic Ooze" interface (75-200%)
+**Sound engine**
+- Two wavetable oscillators with 12 wavetables, morphing position, and up to 16-voice unison. Plus a sub oscillator, noise, and FM from Osc B to Osc A.
+- A sample oscillator (WAV / AIFF / FLAC / OGG, drag and drop) with root key, tuning, start point and looping.
+- Layers: Osc A, Osc B and the sample each get their own key zone, velocity range and pan.
+- Filter: 8 types (state-variable and ladder) with drive, envelope amount and key tracking.
+- Poly, Mono and Legato voice modes, with glide, an 808-style "slide on overlap" option and a pitch-bend range.
 
-## Building (Windows)
+**Modulation**
+- 3 envelopes and 2 LFOs (6 shapes, free or tempo-synced).
+- An 8-slot modulation matrix. You can also drag a source chip onto any knob to route it.
+- An arpeggiator (5 modes, tempo-synced, 1–4 octaves) that follows the host transport.
 
-Requirements: Visual Studio 2022 (or Build Tools) with the C++ workload, CMake 3.25+, Git.
+**Effects and output**
+- Distortion (2x oversampled), chorus, tempo-synced ping-pong delay, and reverb.
+- A built-in safety limiter. Live spectrum, oscilloscope and meters.
+
+**Presets and browsing**
+- 293 factory presets in 16 categories (808, keys, pads, plucks, bells, strings and more), level-matched.
+- A sound browser with categories, search and click-to-audition. Save your own presets to `Documents/OOZ3/Presets`.
+- A resizable interface (75–200%).
+
+![Sound browser](docs/browser.png)
+
+## Engineering notes
+
+- **Automated tests:** `OOZ3Tests` drives the synth, arpeggiator and effects at extreme settings and renders every factory preset offline. It fails on NaN/Inf output, silence or runaway peaks. It also checks glide and legato pitch, click-free note release and voice stealing, key zones, and that nothing is left ringing after all-notes-off. `OOZ3Snapshot` renders the UI to PNG at several sizes for visual review.
+- **Host compatibility:** validated with [pluginval](https://github.com/Tracktion/pluginval) at strictness level 10, including randomised parameter soak runs. Saved state round-trips exactly, and old preset names are migrated so existing projects keep loading.
+- **CI/CD:** a GitHub Actions workflow builds a universal (arm64 + x86_64) macOS VST3 + AU. It also builds a `.pkg` installer, test-installs it on the runner, validates the installed plugins with pluginval and `auval`, and publishes a release on `mac-*` tags.
+
+## Building
+
+**Windows:** Visual Studio 2022 (C++ workload), CMake 3.25+, Git.
 
 ```
-cmake -B build -G "Visual Studio 17 2022"
+cmake -B build -G "Visual Studio 17 2022" -A x64
 cmake --build build --config Release
 ```
 
-The VST3 is written to `build/OOZ3_artefacts/Release/VST3/OOZ3.vst3`.
+The plugin is written to `build/OOZ3_artefacts/Release/VST3/OOZ3.vst3`. A standalone app is also built.
 
-Offline DSP tests: build the `OOZ3Tests` target and run `build/OOZ3Tests_artefacts/Release/OOZ3Tests.exe`.
+**macOS:** run `scripts/build-mac.sh` (Xcode command-line tools, CMake). It produces a universal VST3 + AU and an installer in `dist/`.
+
+**Tests:** build the `OOZ3Tests` target and run `build/OOZ3Tests_artefacts/Release/OOZ3Tests.exe`.
+
+## How it was built
+
+I designed and directed this project, and wrote it with Claude Code as an AI pair programmer. I set the features, sound design targets and UI direction, tested every build in FL Studio, and decided what shipped.
 
 ## License
 
-AGPL-3.0 (see `LICENSE`).
+AGPL-3.0 (see [LICENSE](LICENSE)). JUCE is used under its AGPLv3 option.
