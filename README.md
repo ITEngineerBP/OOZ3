@@ -50,6 +50,8 @@ The plugin is written to `build/OOZ3_artefacts/Release/VST3/OOZ3.vst3`. A standa
 
 **macOS:** run `scripts/build-mac.sh` (Xcode command-line tools, CMake). It produces a universal VST3 + AU and an installer in `dist/`.
 
+**Factory samples:** the one-shot library used by 11 presets comes from third-party drum kits, so it isn't in this repo. Builds and tests work without it, and those presets play their synth layers only. To use your own library, put one-shots in `Samples/<Category>/` before building.
+
 **Tests:** build the `OOZ3Tests` target and run `build/OOZ3Tests_artefacts/Release/OOZ3Tests.exe`.
 
 ## How it was built

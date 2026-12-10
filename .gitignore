@@ -6,3 +6,6 @@ out/
 .vscode/
 *.user
 CMakeUserPresets.json
+
+# Third-party factory one-shots: kept locally, never published
+Samples/

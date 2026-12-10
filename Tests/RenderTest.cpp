@@ -463,6 +463,12 @@ int main()
     }
 
     // 6. Factory library: every one-shot decodes, and "factory:" references round-trip.
+    //    The library is third-party content kept out of the public repo, so skip when it isn't installed.
+    if (! SampleLibrary().isAvailable())
+    {
+        std::printf ("%-34s not installed  SKIP\n", "factory library");
+    }
+    else
     {
         SampleLibrary lib;
         SampleSlot slot;
@@ -505,6 +511,14 @@ int main()
                 {
                     rig.set (id, value);
                 }
+            }
+            if (preset.sample.isNotEmpty() && ! lib.isAvailable())
+            {
+                // Without the factory library this preset's sample layer is silent: check its values only.
+                failures += valid ? 0 : 1;
+                std::printf ("%-34s %s\n", ("preset " + preset.category + " / " + preset.name).toRawUTF8(),
+                             valid ? "SKIP (needs factory library)" : "FAIL");
+                continue;
             }
             if (preset.sample.isNotEmpty())
             {
@@ -680,7 +694,8 @@ int main()
         PresetManager pm (host.apvts);
         int bad = 0;
         for (const auto& [oldName, newName] : renamedSamples)
-            bad += lib.resolve (juce::String (SampleLibrary::prefix) + oldName).existsAsFile() ? 0 : 1;
+            if (lib.isAvailable()) // sample names can only be checked with the factory library installed
+                bad += lib.resolve (juce::String (SampleLibrary::prefix) + oldName).existsAsFile() ? 0 : 1;
         for (const auto& [oldName, newName] : renamedPresets)
         {
             host.apvts.state.setProperty ("presetIndex", 0, nullptr);

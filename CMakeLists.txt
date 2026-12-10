@@ -92,7 +92,9 @@ target_link_libraries(OOZ3
 )
 
 # Ship the factory one-shot library inside the VST3 bundle and next to the Standalone app.
+# The library is third-party content and is not in the public repo: skip the copy when Samples/ is absent.
 set(OOZ3_SAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Samples")
+if(EXISTS "${OOZ3_SAMPLES_DIR}")
 add_custom_command(TARGET OOZ3_VST3 POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E rm -rf "$<TARGET_FILE_DIR:OOZ3_VST3>/../Resources/Samples"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${OOZ3_SAMPLES_DIR}" "$<TARGET_FILE_DIR:OOZ3_VST3>/../Resources/Samples"
@@ -110,6 +112,7 @@ add_custom_command(TARGET OOZ3_Standalone POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E rm -rf "${OOZ3_STANDALONE_SAMPLES}"
     COMMAND ${CMAKE_COMMAND} -E copy_directory "${OOZ3_SAMPLES_DIR}" "${OOZ3_STANDALONE_SAMPLES}"
     COMMENT "Copying factory samples for the Standalone app")
+endif()
 
 # Offline DSP render test (not shipped).
 juce_add_console_app(OOZ3Tests PRODUCT_NAME "OOZ3Tests")
